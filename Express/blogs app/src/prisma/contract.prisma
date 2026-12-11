@@ -1,0 +1,40 @@
+// use prisma-8
+
+model Bookmark{
+  id      Int      @id @default(autoincrement())
+  userId  String
+  blogId  String
+  createdAt TimestamptzString @default(now())
+  @@unique([userId , blogId])
+}
+
+
+model ReadingListItem{
+   id      Int      @id @default(autoincrement())   
+   listId  Int
+   blogId  Int
+   addedAt TimestamptzString @default(now())
+
+   list ReadList @relation(
+    fields: [listId],
+    references: [id],
+    onDelete: Cascade
+   )
+
+   @@index ([blogId])
+   @@unique([listId , blogId])
+}
+
+model ReadList{
+   id      Int      @id @default(autoincrement())   
+   userId  String
+   name     String
+    createdAt TimestamptzString @default(now())
+    updatedAt DateTime(as : string) @onCreate(now()) @onUpdate(now())
+    items  ReadingListItem[]
+
+    @@index([userId])
+    @@unique([userId , name])
+}
+
+
